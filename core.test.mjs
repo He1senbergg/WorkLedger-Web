@@ -4,3 +4,15 @@ test('按应出勤日计算、未登记不隐藏、休息日加班',()=>{const d
 test('结余抵扣、欠时补足及零工时下限',()=>{assert.equal(plan(120,2,'08:30').end,'17:30');assert.equal(plan(-120,2,'08:30').end,'19:30');assert.equal(plan(6000,2,'08:30').required,0);});
 test('调休和未来月份',()=>{const db={days:{'2026-11-02':{type:'off'},'2026-11-07':{type:'work'}}};assert.equal(stats(db,'2026-11','2026-11-07').count,5);assert.equal(stats(db,'2026-12','2026-11-29').total,0);});
 test('拒绝损坏的云端记录',()=>{assert.throws(()=>validate({schema:1,days:{'2026-02-30':{}}}));});
+
+test('入职前不计入，半天按5小时目标计3或4小时',()=>{
+  const db={days:{
+    '2026-11-02':{type:'off',leave:'excluded',start:'09:00',end:'19:00'},
+    '2026-11-03':{type:'work',leave:'half-am',start:'09:00',end:'12:00'},
+    '2026-11-04':{type:'work',leave:'half-pm',start:'13:30',end:'17:30'},
+  }};
+  const s=stats(db,'2026-11','2026-11-04');
+  assert.equal(s.total,420);
+  assert.equal(s.target,600);
+  assert.equal(s.balance,-180);
+});
