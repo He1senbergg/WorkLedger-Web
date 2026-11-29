@@ -1,0 +1,6 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {duration,stats,plan,validate} from './core.mjs';
+test('基准、跨日与休息扣除',()=>{assert.equal(duration({start:'08:30',end:'18:30'}),600);assert.equal(duration({start:'20:00',end:'06:30',overnight:true,breakMinutes:30}),600);assert.throws(()=>duration({start:'20:00',end:'06:30'}));});
+test('按应出勤日计算、未登记不隐藏、休息日加班',()=>{const db={days:{'2026-11-02':{start:'08:30',end:'20:30'},'2026-11-01':{start:'10:00',end:'12:00'}}};const s=stats(db,'2026-11','2026-11-03');assert.equal(s.total,840);assert.equal(s.count,2);assert.equal(s.average,420);assert.equal(s.balance,-360);assert.equal(s.missing,1);});
+test('结余抵扣、欠时补足及零工时下限',()=>{assert.equal(plan(120,2,'08:30').end,'17:30');assert.equal(plan(-120,2,'08:30').end,'19:30');assert.equal(plan(6000,2,'08:30').required,0);});
+test('调休和未来月份',()=>{const db={days:{'2026-11-02':{type:'off'},'2026-11-07':{type:'work'}}};assert.equal(stats(db,'2026-11','2026-11-07').count,5);assert.equal(stats(db,'2026-12','2026-11-29').total,0);});
+test('拒绝损坏的云端记录',()=>{assert.throws(()=>validate({schema:1,days:{'2026-02-30':{}}}));});
