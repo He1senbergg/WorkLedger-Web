@@ -3,3 +3,17 @@
 .primary:hover{background:#116352;color:white}
 
 dialog{width:min(560px,94vw);max-height:90vh;border:1px solid #cbdadd;border-radius:16px;padding:24px}dialog::backdrop{background:#17323880}#batchDays{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:4px}#batchDays label{margin:2px}#batchStatus{color:#9a3d26}
+
+.month-details {
+  table-layout: fixed;
+  min-width: 46rem;
+  font-variant-numeric: tabular-nums;
+}
+.month-details th,
+.month-details td {
+  text-align: center;
+}
+.month-details td:last-child {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
