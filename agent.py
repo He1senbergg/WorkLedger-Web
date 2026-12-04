@@ -3,7 +3,7 @@ import argparse,subprocess,json,urllib.request,urllib.error,uuid,datetime,sys
 p=argparse.ArgumentParser();p.add_argument('action',choices=['read','set']);p.add_argument('--date');p.add_argument('--start');p.add_argument('--end');p.add_argument('--type',choices=['auto','work','off']);p.add_argument('--break-minutes',type=int);p.add_argument('--overnight',choices=['yes','no']);p.add_argument('--note');p.add_argument('--expected-version',help='Required for updates; use NEW for a new date. Read first.');a=p.parse_args()
 cred=subprocess.run(['git','credential','fill'],input='protocol=https\nhost=github.com\n\n',capture_output=True,text=True,check=True).stdout
 token=dict(l.split('=',1) for l in cred.splitlines() if '=' in l)['password']
-url='https://api.github.com/repos/He1senbergg/WorkLedger-Data/contents/workhours.json'
+url='https://api.github.com/repos/He1senbergg/TimeLedger-Data/contents/workhours.json'
 def request(body=None):
  req=urllib.request.Request(url,data=None if body is None else json.dumps(body).encode(),headers={'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json','Content-Type':'application/json','User-Agent':'WorkLedger-Agent'})
  try:

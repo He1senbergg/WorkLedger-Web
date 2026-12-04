@@ -1,6 +1,6 @@
 # TimeLedger
 
-工时账本，静态 GitHub Pages 网页。公开仓只含代码；私有仓 `He1senbergg/WorkLedger-Data` 的 `workhours.json` 是跨设备数据源。凭据永不入仓，网页通过 GitHub Contents API 同步，令牌默认保存在 sessionStorage，可选择记住。
+工时账本，静态 GitHub Pages 网页。公开仓只含代码；私有仓 `He1senbergg/TimeLedger-Data` 的 `workhours.json` 是跨设备数据源。凭据永不入仓，网页通过 GitHub Contents API 同步，令牌默认保存在 sessionStorage，可选择记住。
 
 ## 计算
 
