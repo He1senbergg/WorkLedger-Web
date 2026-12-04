@@ -9,5 +9,19 @@ export function dates(month){const n=new Date(+month.slice(0,4),+month.slice(5),
 export const baseline=(d,r)=>!isWork(d,r)?0:r?.leave?.startsWith('half-')?300:600;
 export const isPendingToday = (date, record, cutoff = today()) =>
   date === cutoff && isWork(date, record) && !(record?.start && record?.end);
-export function stats(db,month,cutoff=today()){const ds=dates(month),elapsed=ds.filter(d=>d<=cutoff&&!isPendingToday(d,db.days[d],cutoff)),work=elapsed.filter(d=>isWork(d,db.days[d]));const total=elapsed.reduce((a,d)=>a+duration(db.days[d]),0),target=work.reduce((sum,d)=>sum+baseline(d,db.days[d]),0);return {total,target,balance:total-target,average:work.length?total/work.length:0,count:work.length,missing:work.filter(d=>!db.days[d]?.start||!db.days[d]?.end).length,remaining:ds.filter(d=>d>cutoff&&isWork(d,db.days[d])).length,monthTarget:ds.reduce((sum,d)=>sum+baseline(d,db.days[d]),0)};}
+export function stats(db,month,cutoff=today(),includeCutoff=true){const ds=dates(month),elapsed=ds.filter(d=>(d<cutoff||(includeCutoff&&d===cutoff))&&!isPendingToday(d,db.days[d],cutoff)),work=elapsed.filter(d=>isWork(d,db.days[d]));const total=elapsed.reduce((a,d)=>a+duration(db.days[d]),0),target=work.reduce((sum,d)=>sum+baseline(d,db.days[d]),0);return {total,target,balance:total-target,average:work.length?total/work.length:0,count:work.length,missing:work.filter(d=>!db.days[d]?.start||!db.days[d]?.end).length,remaining:ds.filter(d=>d>cutoff&&isWork(d,db.days[d])).length,monthTarget:ds.reduce((sum,d)=>sum+baseline(d,db.days[d]),0)};}
 export function plan(balance,n,arrival){if(!Number.isInteger(n)||n<1||n>366)throw Error('未来天数应为 1–366');const required=Math.max(0,Math.ceil(600-balance/n));if(required>1440)throw Error('每天需超过 24 小时，无法实现；请补齐漏登记录或增加分摊天数。');const end=minutes(arrival)+required;return {required,end:String(Math.floor(end%1440/60)).padStart(2,'0')+':'+String(end%60).padStart(2,'0'),next:Math.floor(end/1440)};}
+
+export function checkoutToday(db, date, record) {
+  const target = baseline(date, record);
+  if (!record?.start || !target) return null;
+  const priorBalance = stats(db, date.slice(0, 7), date, false).balance;
+  const required = Math.max(0, target - priorBalance);
+  const breaks = required ? Number(record.breakMinutes || 0) : 0;
+  if (required + breaks > 1440) throw Error('今天无法补足全部欠时');
+  const end = minutes(record.start) + required + breaks;
+  return {
+    time: String(Math.floor(end % 1440 / 60)).padStart(2, '0') + ':' + String(end % 60).padStart(2, '0'),
+    overnight: end >= 1440,
+  };
+}
